@@ -96,4 +96,5 @@ HIP runtime and rocPRIM:
 (default ``gfx950``) takes a comma-separated list of GPU targets to compile for. Then
 run with ``QISKIT_PAULICE_ENGINE=rocm``. On any other device the engine opens no device,
 and qiskit-paulice warns and scores everything itself. Setting ``PAULICE_ROCM_PROFILE=1``
-prints the time of each device stage to standard error.
+prints the time of each device stage to standard error. ``engines/rocm/README.md`` lists
+the supported devices, the engine's limits, and how to run the conformance checks on a GPU.
