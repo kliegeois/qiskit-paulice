@@ -27,6 +27,9 @@ pip install .
 pip install ./engines/rocm
 ```
 
+`python -m build engines/rocm` builds the engine's sdist, which carries a copy of the
+header and of the license, and then a wheel from that sdist.
+
 | Variable | Default | Effect |
 |---|---|---|
 | `ROCM_PATH` | `/opt/rocm` | ROCm install to build against |

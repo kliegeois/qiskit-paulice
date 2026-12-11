@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core >=0.10"]
+requires = ["scikit-build-core >=1.0"]
 build-backend = "scikit_build_core.build"
 
 [project]
@@ -25,3 +25,21 @@ wheel.py-api = "cp310"
 
 [tool.scikit-build.cmake.define]
 GPU_TARGETS = {env = "PAULICE_ROCM_ARCH", default = "gfx950"}
+
+# The ABI header and the license live at the root of the checkout, outside this
+# project, so the sdist carries copies of them.
+[tool.scikit-build.sdist.force-include]
+"../../include/paulice_engine.h" = "include/paulice_engine.h"
+"../../LICENSE.txt" = "LICENSE.txt"
+
+# An override replaces the whole `cmake.define` table unless told to append,
+# which would drop GPU_TARGETS.
+[[tool.scikit-build.overrides]]
+if.from-sdist = false
+inherit.cmake.define = "append"
+cmake.define.PAULICE_INCLUDE_DIR = "../../include"
+
+[[tool.scikit-build.overrides]]
+if.from-sdist = true
+inherit.cmake.define = "append"
+cmake.define.PAULICE_INCLUDE_DIR = "include"

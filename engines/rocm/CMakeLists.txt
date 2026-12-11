@@ -20,12 +20,16 @@ find_package(Python 3.10 REQUIRED COMPONENTS Interpreter Development.SABIModule)
 find_package(hip REQUIRED)
 find_package(rocprim REQUIRED)
 
-# The ABI header is qiskit-paulice's own, two levels up, so the engine builds
-# from a checkout of this repository and not from an sdist.
-set(PAULICE_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../include")
-if(NOT EXISTS "${PAULICE_INCLUDE_DIR}/paulice_engine.h")
+# The ABI header is qiskit-paulice's own: two levels up in a checkout, and
+# copied to include/ in the engine's sdist. PAULICE_INCLUDE_DIR is relative to
+# this directory.
+set(PAULICE_INCLUDE_DIR "../../include" CACHE STRING "Directory holding paulice_engine.h")
+cmake_path(ABSOLUTE_PATH PAULICE_INCLUDE_DIR BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  NORMALIZE OUTPUT_VARIABLE PAULICE_INCLUDE_PATH)
+if(NOT EXISTS "${PAULICE_INCLUDE_PATH}/paulice_engine.h")
   message(FATAL_ERROR
-    "paulice_engine.h not found in ${PAULICE_INCLUDE_DIR}; build from a qiskit-paulice checkout")
+    "paulice_engine.h not found in ${PAULICE_INCLUDE_PATH}; build from a qiskit-paulice "
+    "checkout or from the engine's sdist")
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -41,7 +45,7 @@ set_source_files_properties(${HIP_SOURCES} PROPERTIES LANGUAGE HIP)
 
 Python_add_library(_engine MODULE USE_SABI 3.10 WITH_SOABI
   src/module.c src/engine_table.cpp ${HIP_SOURCES})
-target_include_directories(_engine PRIVATE "${PAULICE_INCLUDE_DIR}" src)
+target_include_directories(_engine PRIVATE "${PAULICE_INCLUDE_PATH}" src)
 target_link_libraries(_engine PRIVATE hip::host roc::rocprim)
 # The engine reproduces the host's floating-point accumulation exactly, which
 # reassociation would break, and so would fused multiply-adds, which round

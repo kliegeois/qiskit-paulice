@@ -20,9 +20,9 @@ on:
 
 jobs:
   build:
-    # No GPU here: this checks that the engine compiles against the current
-    # header and loads, and that without a device it warns and every conformance
-    # check is skipped. The device itself is validated on AMD hardware.
+    # No GPU here: this checks that the engine's sdist compiles against the
+    # current header and loads, and that without a device it warns and every
+    # conformance check is skipped. The device itself is validated on AMD hardware.
     name: build and load the ROCm engine
     runs-on: ubuntu-latest
     container: rocm/dev-ubuntu-24.04:7.2.2
@@ -39,8 +39,9 @@ jobs:
           . "$HOME/.cargo/env"
           python3 -m venv /tmp/venv
           . /tmp/venv/bin/activate
-          pip install ".[test]"
-          PAULICE_ROCM_ARCH=gfx950,gfx942 pip install ./engines/rocm
+          pip install ".[test]" build
+          PAULICE_ROCM_ARCH=gfx950,gfx942 python -m build engines/rocm
+          pip install engines/rocm/dist/*.whl
       - name: Load the engine without a device
         run: |
           . /tmp/venv/bin/activate
